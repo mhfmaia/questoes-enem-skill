@@ -32,6 +32,8 @@ jobs:
       - name: Scripts sem dependências
         run: |
           python skills/skill-enem/scripts/simular_tri.py --demo
+          python -m py_compile skills/skill-enem/painel/server.py skills/skill-enem/painel/emit.py skills/skill-enem/painel/painel_json.py
+          python skills/skill-enem/painel/painel_json.py /tmp/painel-teste --prova exemplos/simulado-exemplo.json --estado pronto
           bash -n install/install.sh
       - uses: actions/upload-artifact@v4
         with:

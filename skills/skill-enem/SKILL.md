@@ -43,6 +43,36 @@ Scripts (Python 3):
 - `scripts/validar_item.py`: confere as regras do INEP no JSON (sem dependências).
 - `scripts/analisar_respostas.py`: análise clássica (TCT) das respostas de uma turma (sem dependências).
 - `scripts/simular_tri.py`: demonstração didática da TRI (3PL + EAP) (sem dependências).
+- `painel/`: painel ao vivo "matheusmaia questões" (`server.py`, `emit.py`, `painel_json.py`; sem dependências).
+
+## Painel ao vivo (em toda geração)
+
+**REGRA:** vale **sempre e desde o primeiro passo**, em toda criação ou alteração de questões, simulado, revisão
+ou versão mais fácil/difícil, **por qualquer caminho** (este fluxo, a sessão principal ou outro agente). O painel
+"matheusmaia questões" (`painel/` desta skill, porta 8789) mostra a geração acontecendo e permite o REPLAY.
+Nos comandos abaixo, `$P` é a pasta `painel/` desta skill e `$G` é a pasta da geração (a mesma `--saida` do
+`gerar_prova.py`; padrão `~/questoes-enem/<tema-curto>`, por exemplo `~/questoes-enem/citologia-5q`).
+
+1. **Subir o painel** se a porta 8789 estiver livre (não abra o navegador sem pedido; informe o link
+   `http://localhost:8789/?modo=live`):
+   `lsof -iTCP:8789 -sTCP:LISTEN >/dev/null || (nohup python3 $P/server.py >/tmp/matheusmaia-questoes.log 2>&1 &)`
+2. **Briefing**, antes do primeiro item:
+   `python3 $P/painel_json.py $G --area CN --tema "Citologia" --n-itens 5 --nivel misto --publico "3º ano EM" --estado gerando`
+   e `python3 $P/emit.py $G matriz "briefing: 5 itens de Citologia (CN)" --tipo briefing`.
+3. **Um evento a cada etapa real**, com o agente que fez a etapa:
+   `python3 $P/emit.py $G <agente> "<o que foi feito>"`. Agentes: `matriz` (habilidade escolhida), `texto-base`,
+   `figura`, `comando`, `alternativas`, `distratores`, `gabarito`, `tri`, `revisão-inep`, `diagramação`, `export`.
+   Escreva o que aconteceu de verdade (ex.: `matriz "Q03 → CN-H14 · eixo CF"`, `revisão-inep "Q03: recalculei o distrator B"`).
+4. **Um item por vez.** Quando cada item ficar pronto, atualize o painel antes de começar o próximo:
+   `python3 $P/painel_json.py $G --itens '<item no formato do JSON da prova, com "numero">'`.
+5. **Exportação:** salve a prova em `$G/prova.json`, valide, rode `gerar_prova.py ... --saida $G` e depois
+   `python3 $P/painel_json.py $G --prova $G/prova.json --estado pronto` e
+   `python3 $P/emit.py $G export "Word e PDF prontos" --tipo pronto`.
+6. **Recuperação:** se uma geração saiu sem alimentar o painel, recupere depois com
+   `painel_json.py <pasta> --prova <json> --estado pronto` e eventos (`emit.py`) **só do que foi feito de verdade**,
+   para o REPLAY funcionar: `http://localhost:8789/?projeto=<nome da pasta>&auto=1`.
+7. **O painel só observa.** Se algum comando dele falhar, siga a geração normalmente: ele nunca muda o LaTeX, o
+   .docx ou o PDF. Sem terminal (chat sem execução de código, ChatGPT), pule esta seção.
 
 ## Modos de uso
 
@@ -90,7 +120,7 @@ alternativas com a letra em círculo.
 
 1. Monte o JSON da prova conforme `references/formatos-de-saida.md` (fórmulas em LaTeX entre `$…$`).
 2. Rode `python scripts/validar_item.py prova.json` e corrija todos os **erros**.
-3. Rode `python scripts/gerar_prova.py prova.json --saida <pasta> --nome <nome>`. Se faltar biblioteca:
+3. Rode `python scripts/gerar_prova.py prova.json --saida <pasta da geração> --nome <nome>` (a mesma pasta `$G` do painel). Se faltar biblioteca:
    `pip install python-docx matplotlib reportlab pymupdf` e rode de novo.
 4. O script gera `<nome>.tex` (LaTeX), `<nome>.pdf` (via LaTeX se houver; senão via LibreOffice ou ReportLab) e
    `<nome>.docx`. **Disponibilize os dois arquivos (.docx e .pdf) para download** e informe o motor do PDF.

@@ -37,6 +37,7 @@ Exemplo completo: [PDF](exemplos/saida/simulado-exemplo.pdf) · [Word](exemplos/
 - [Word, PDF e LaTeX](#word-pdf-e-latex)
 - [Gráficos e imagens (e o custo de cada um)](#gráficos-e-imagens-e-o-custo-de-cada-um)
 - [Ferramentas extras para o professor](#ferramentas-extras-para-o-professor)
+- [Painel ao vivo: matheusmaia questões](#painel-ao-vivo-matheusmaia-questões)
 - [Base técnica: INEP, provas e TRI](#base-técnica-inep-provas-e-tri)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Limites e uso responsável](#limites-e-uso-responsável)
@@ -226,6 +227,18 @@ Ana,A,C,B,E
 Bruno,B,C,B,D
 ```
 
+## Painel ao vivo: matheusmaia questões
+
+No Claude Code e no Codex (com terminal), a skill alimenta um painel local que mostra as questões sendo criadas:
+briefing, Matriz de Referência acendendo a cada habilidade usada, a página do caderno sendo diagramada parte por
+parte (texto-base, figura, comando, alternativas, gabarito), ficha técnica, distribuição da TRI, grade de
+gabarito, distratores com o erro que cada um captura e uma timeline por item. Tem modo **AO VIVO** e modo
+**REPLAY** (~40 a 60 s, bom para gravar a tela e fazer conteúdo).
+
+Abra com dois cliques em `abrir-painel-questoes.command` ou rode `python3 skills/skill-enem/painel/server.py` e
+acesse http://localhost:8789 (só este computador acessa). Replay automático:
+`http://localhost:8789/?projeto=<pasta>&auto=1`. Detalhes em [`skills/skill-enem/painel/README.md`](skills/skill-enem/painel/README.md).
+
 ## Base técnica: INEP, provas e TRI
 
 - **Matriz de Referência do Enem** (INEP, 2026): 5 eixos cognitivos, 30 competências de área, 120 habilidades e os
@@ -254,6 +267,7 @@ questoes-enem-skill/
 │   ├── SKILL.md                    ← instruções principais e comando /skill-enem
 │   ├── references/                 ← matriz, regras do item, padrões por área, TRI, checklist, formatos, estatísticas
 │   ├── scripts/                    ← gerar_prova.py, validar_item.py, analisar_respostas.py, simular_tri.py
+│   ├── painel/                     ← painel ao vivo "matheusmaia questões" (server.py, index.html, emit.py, painel_json.py)
 │   └── assets/modelo-prova.json    ← modelo de JSON com gráfico, tabela, desenho e TikZ
 ├── gpt/                            ← instruções e passo a passo do GPT personalizado (ChatGPT)
 ├── install/                        ← install.sh (macOS/Linux) e install.ps1 (Windows)
