@@ -260,8 +260,9 @@ class Figuras:
         nome = f"fig{self.cont:02d}"
         tipo = fig.get("tipo_figura") or fig.get("tipo")
         if tipo in ("figura", None):
-            tipo = ("grafico" if "grafico" in fig else "desenho" if "elementos" in fig
+            tipo = ("grafico" if "grafico" in fig
                     else "tikz" if "tikz" in fig or "codigo" in fig
+                    else "desenho" if "elementos" in fig or isinstance(fig.get("desenho"), dict)
                     else "imagem" if "arquivo" in fig else "tabela" if "linhas" in fig else "descricao")
         largura = float(fig.get("largura", 0.95))
         res = {"png": None, "latex": None, "descricao": fig.get("descricao", ""), "largura": largura,
@@ -1233,7 +1234,25 @@ def gerar_pdf_reportlab(prova: dict, figs: Figuras, destino: Path, gabarito: str
         for j in range(n):
             col = [str(c[j]) for c in ([cabec] if cabec else []) + linhas if j < len(c)]
             pesos.append(min(max([len(x) for x in col] + [5]), 14))
-        t = Table(dados, colWidths=[largura * p / sum(pesos) for p in pesos])
+        larguras = [largura * p / sum(pesos) for p in pesos]
+        try:  # nenhuma coluna mais estreita que sua palavra mais longa (evita "Pétala-s")
+            from reportlab.pdfbase.pdfmetrics import stringWidth
+            minimos = []
+            for j in range(n):
+                col = [str(c[j]) for c in ([cabec] if cabec else []) + linhas if j < len(c)]
+                minimos.append(max([stringWidth(w, negrito, 8.2) for x in col for w in x.split()] + [0]) + 12)
+            fixas = set()
+            while True:
+                novas = {j for j in range(n) if j not in fixas and larguras[j] < minimos[j]}
+                if not novas or sum(minimos[j] for j in fixas | novas) >= largura:
+                    break
+                fixas |= novas
+                resto = largura - sum(minimos[j] for j in fixas)
+                livres = sum(pesos[j] for j in range(n) if j not in fixas) or 1
+                larguras = [minimos[j] if j in fixas else resto * pesos[j] / livres for j in range(n)]
+        except Exception:
+            pass
+        t = Table(dados, colWidths=larguras)
         estilo = [("GRID", (0, 0), (-1, -1), 0.5, black), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
         if cabec:
             estilo.append(("BACKGROUND", (0, 0), (-1, 0), HexColor("#d9d9d9")))
