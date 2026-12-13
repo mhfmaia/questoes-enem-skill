@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
 empacotar.py — gera os pacotes de distribuição em dist/:
-  * skill-enem.zip          → para enviar no Claude (claude.ai > Configurações > Capacidades > Skills)
+  * provo-gen.zip          → para enviar no Claude (claude.ai > Configurações > Capacidades > Skills)
                               e em qualquer plataforma compatível com o padrão SKILL.md
-  * skill-enem-chatgpt.zip  → instruções + arquivos de conhecimento para criar um GPT personalizado
+  * provo-gen-chatgpt.zip  → instruções + arquivos de conhecimento para criar um GPT personalizado
 Uso: python ferramentas/empacotar.py
 """
 import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-SKILL = RAIZ / "skills" / "skill-enem"
+SKILL = RAIZ / "skills" / "provo-gen"
 DIST = RAIZ / "dist"
 IGNORAR = {"__pycache__", ".DS_Store"}
 
@@ -23,11 +23,11 @@ def arquivos(pasta: Path):
 
 def main():
     DIST.mkdir(exist_ok=True)
-    z1 = DIST / "skill-enem.zip"
+    z1 = DIST / "provo-gen.zip"
     with zipfile.ZipFile(z1, "w", zipfile.ZIP_DEFLATED) as z:
         for p in arquivos(SKILL):
-            z.write(p, Path("skill-enem") / p.relative_to(SKILL))
-    z2 = DIST / "skill-enem-chatgpt.zip"
+            z.write(p, Path("provo-gen") / p.relative_to(SKILL))
+    z2 = DIST / "provo-gen-chatgpt.zip"
     with zipfile.ZipFile(z2, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(RAIZ / "gpt" / "instrucoes-gpt.md", "LEIA-instrucoes-para-colar-no-GPT.md")
         z.write(RAIZ / "gpt" / "COMO-CRIAR-O-GPT.md", "COMO-CRIAR-O-GPT.md")

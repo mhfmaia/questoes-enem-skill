@@ -322,11 +322,11 @@ main{flex:1;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr);gap:8p
   </section>
 </main>
 <div id="cursors"></div>
-<div class="empty" id="empty" style="display:none"><div>Nenhuma geração encontrada.</div><div>Peça questões para a skill <code>/skill-enem</code>: o painel acha a geração sozinho.</div></div>
+<div class="empty" id="empty" style="display:none"><div>Nenhuma geração encontrada.</div><div>Peça questões para a skill <code>/provo-gen</code>: o painel acha a geração sozinho.</div></div>
 
 <script>
 // ======================================================================
-//  matheusmaia questões — painel ao vivo / replay da skill-enem
+//  matheusmaia questões — painel ao vivo / replay da provo-gen
 // ======================================================================
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -645,11 +645,11 @@ const PW=794, PH=1123;
 let pages=[], curPage=-1, scale=1, camY=0, qEls={};
 function cadernoReset(){ $('#cam').innerHTML=''; pages=[]; curPage=-1; qEls={}; camY=0; hidePdfView(); }
 function newPage(){
-  const cad=P().caderno||{}, n=pages.length+1;
+  const cad=P().caderno||{}, n=pages.length+1, livre=['livre','aula_particular'].includes(cad.modo);
   const pg=document.createElement('div'); pg.className='pg';
-  pg.innerHTML=`<div class="faixa"><span>${esc(cad.area||'SIMULADO')}</span><span>${esc(cad.direita||'1º DIA | CADERNO 1 | AZUL')}  ${n}</span></div>`
+  pg.innerHTML=`<div class="faixa"><span>${esc(cad.area||'SIMULADO')}</span><span>${esc(livre?'':(cad.direita||'1º DIA | CADERNO 1 | AZUL'))}  ${n}</span></div>`
     +(n===1&&cad.titulo?`<div class="capa"><h1>${inline(cad.titulo)}</h1>${cad.subtitulo?`<p>${inline(cad.subtitulo)}</p>`:''}</div>`:'')
-    +`<div class="cols"></div><div class="pe">Material didático elaborado com a skill-enem. Não é material oficial do Inep.</div>`;
+    +`<div class="cols"></div><div class="pe">${livre?'':'Material didático elaborado com a provo-gen. Não é material oficial do Inep.'}</div>`;
   $('#cam').appendChild(pg); pages.push(pg); showPage(pages.length-1); return pg;
 }
 function showPage(i){ pages.forEach((p,k)=>p.classList.toggle('vis',k===i)); curPage=i; camY=0; applyCam(); }

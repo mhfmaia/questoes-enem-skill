@@ -1,10 +1,10 @@
 {
-  "name": "skill-enem",
-  "version": "1.1.1",
-  "description": "Gera itens (questões) inéditos no padrão ENEM/INEP, com Word e PDF no layout do caderno, gráficos, gabarito comentado e ficha técnica pela Matriz de Referência e pela lógica da TRI.",
+  "name": "provo-gen",
+  "version": "2.0.0",
+  "description": "Gera questões inéditas de qualquer disciplina (provas, listas, simulados, vestibular, ENEM, aula particular), com Word e PDF prontos para imprimir, gráficos e gabarito comentado.",
   "author": { "name": "Matheus Maia", "url": "https://www.instagram.com/matheusmaiabio/" },
   "homepage": "https://github.com/mhfmaia/questoes-enem-skill",
   "repository": "https://github.com/mhfmaia/questoes-enem-skill",
   "license": "MIT",
-  "keywords": ["enem", "inep", "educacao", "questoes", "simulado", "tri", "professores", "pt-br"]
+  "keywords": ["provas", "exercicios", "enem", "inep", "educacao", "questoes", "simulado", "tri", "professores", "pt-br"]
 }

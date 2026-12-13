@@ -211,7 +211,7 @@ def achar_prova(pasta: Path):
 
 
 def registrar(pasta: Path) -> None:
-    reg = Path(os.environ.get("SKILL_ENEM_HOME", Path.home() / ".skill-enem")) / "projetos.json"
+    reg = Path(os.environ.get("PROVO_GEN_HOME", Path.home() / ".provo-gen")) / "projetos.json"
     reg.parent.mkdir(parents=True, exist_ok=True)
     try:
         lst = json.loads(reg.read_text(encoding="utf-8"))
@@ -264,7 +264,7 @@ def main() -> None:
             x = normaliza(it, n0 + k, figs, matriz, eixos)
             itens[x["n"]] = x
         cab = prova.get("cabecalho", {})
-        pj["caderno"] = {"titulo": prova.get("titulo", ""), "subtitulo": prova.get("subtitulo", ""),
+        pj["caderno"] = {"modo": prova.get("modo", "enem"), "titulo": prova.get("titulo", ""), "subtitulo": prova.get("subtitulo", ""),
                          "area": cab.get("area", ""), "direita": " | ".join(x for x in [cab.get("dia", ""), cab.get("caderno", ""), cab.get("cor", "")] if x)}
         b.setdefault("n_itens", len(itens))
     if a.itens:

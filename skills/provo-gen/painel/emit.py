@@ -14,7 +14,7 @@ Tipos com efeito no painel:
   pronto                                     -> status PRONTO ✓
 
 O painel só observa: este script nunca falha a geração (erros viram aviso e saída 0).
-Também registra a pasta em ~/.skill-enem/projetos.json para o painel achar a geração.
+Também registra a pasta em ~/.provo-gen/projetos.json para o painel achar a geração.
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ from pathlib import Path
 
 
 def registrar(pasta: Path) -> None:
-    reg = Path(os.environ.get("SKILL_ENEM_HOME", Path.home() / ".skill-enem")) / "projetos.json"
+    reg = Path(os.environ.get("PROVO_GEN_HOME", Path.home() / ".provo-gen")) / "projetos.json"
     reg.parent.mkdir(parents=True, exist_ok=True)
     try:
         lst = json.loads(reg.read_text(encoding="utf-8"))

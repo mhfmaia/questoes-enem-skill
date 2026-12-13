@@ -1,4 +1,4 @@
-# Instalador da skill-enem para Windows (PowerShell 5+).
+# Instalador da provo-gen para Windows (PowerShell 5+).
 # Uso rápido (PowerShell):
 #   irm https://raw.githubusercontent.com/mhfmaia/questoes-enem-skill/main/install/install.ps1 | iex
 # Com opções (baixe o arquivo e rode):
@@ -16,9 +16,9 @@ param(
   [switch]$Deps, [switch]$Desinstalar
 )
 $ErrorActionPreference = "Stop"
-$Repo = if ($env:SKILL_ENEM_REPO) { $env:SKILL_ENEM_REPO } else { "mhfmaia/questoes-enem-skill" }
-$Ramo = if ($env:SKILL_ENEM_RAMO) { $env:SKILL_ENEM_RAMO } else { "main" }
-$Nome = "skill-enem"
+$Repo = if ($env:PROVO_GEN_REPO) { $env:PROVO_GEN_REPO } else { "mhfmaia/questoes-enem-skill" }
+$Ramo = if ($env:PROVO_GEN_RAMO) { $env:PROVO_GEN_RAMO } else { "main" }
+$Nome = "provo-gen"
 
 $destinos = @()
 if ($Claude)  { $destinos += Join-Path $HOME ".claude\skills" }
@@ -45,7 +45,7 @@ if ($PSScriptRoot) {
 $tmp = $null
 if (-not $origem) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $tmp = Join-Path ([IO.Path]::GetTempPath()) ("skill-enem-" + [guid]::NewGuid())
+  $tmp = Join-Path ([IO.Path]::GetTempPath()) ("provo-gen-" + [guid]::NewGuid())
   New-Item -ItemType Directory -Path $tmp | Out-Null
   $zip = Join-Path $tmp "repo.zip"
   Write-Host "Baixando $Repo ($Ramo)..."
@@ -78,6 +78,6 @@ if ($Deps) {
 
 Write-Host ""
 Write-Host "Pronto! Como usar:"
-Write-Host "  - Claude Code: rode 'claude' e digite:  /skill-enem 5 questões de Química sobre pH"
-Write-Host "  - Codex CLI:   rode 'codex' e peça: 'use a skill-enem para criar 5 questões de Química sobre pH'"
+Write-Host "  - Claude Code: rode 'claude' e digite:  /provo-gen 5 questões de Química sobre pH"
+Write-Host "  - Codex CLI:   rode 'codex' e peça: 'use a provo-gen para criar 5 questões de Química sobre pH'"
 Write-Host "Para PDF com acabamento LaTeX (opcional): https://tectonic-typesetting.github.io"

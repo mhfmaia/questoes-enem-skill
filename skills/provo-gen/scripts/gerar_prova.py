@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gerar_prova.py — transforma um arquivo JSON de itens em um caderno no estilo ENEM:
+gerar_prova.py — transforma um arquivo JSON de itens em um caderno de prova:
   * <nome>.tex   (fonte LaTeX, duas colunas, cabeçalho de área, "QUESTÃO 01", alternativas em círculo)
   * <nome>.pdf   (LaTeX → PDF; sem LaTeX, usa Word→PDF via LibreOffice; sem ambos, ReportLab)
   * <nome>.docx  (Word editável com o mesmo layout: duas colunas, figuras, tabelas, gabarito)
@@ -36,7 +36,37 @@ AREAS = {
     "CN": "CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS",
     "MT": "MATEMÁTICA E SUAS TECNOLOGIAS",
 }
-AVISO = "Material didático elaborado com a skill-enem. Não é material oficial do Inep."
+AVISO = "Material didático elaborado com a provo-gen. Não é material oficial do Inep."
+INSTRUCOES_PARTICULAR = [
+    "Esta lista contém questões de múltipla escolha com cinco alternativas (A, B, C, D e E), das quais apenas uma é correta.",
+    "Leia atentamente cada questão e marque a alternativa que responde corretamente ao que é pedido.",
+]
+
+
+def particular(prova: dict) -> bool:
+    """Modos "livre" e "aula_particular": cabeçalho genérico, sem ENEM, caderno, dia, cor, Inep ou matriz/TRI."""
+    return prova.get("modo") in ("livre", "aula_particular")
+
+
+def aplicar_modo(prova: dict) -> dict:
+    if particular(prova):
+        cab = {k: v for k, v in (prova.get("cabecalho") or {}).items() if k not in ("dia", "caderno", "cor")}
+        cab.setdefault("area", "LISTA DE EXERCÍCIOS")
+        prova["cabecalho"] = cab
+        prova.setdefault("titulo", "Lista de exercícios")
+        prova.setdefault("instrucoes", INSTRUCOES_PARTICULAR)
+        prova.setdefault("rodape", "")
+    return prova
+
+
+def rodape(prova: dict) -> str:
+    return prova.get("rodape", AVISO)
+
+
+def titulo_gabarito(prova: dict) -> str:
+    return "Gabarito comentado" if particular(prova) else "Gabarito comentado e ficha técnica"
+
+
 INSTRUCOES_PADRAO = [
     "Este caderno contém questões de múltipla escolha com cinco alternativas (A, B, C, D e E), das quais apenas uma é correta.",
     "Leia atentamente cada questão e marque a alternativa que responde corretamente ao que é pedido.",
@@ -677,7 +707,7 @@ def gerar_tex(prova: dict, figs: Figuras, motor: str | None, gabarito: str) -> s
     area_sigla = cab.get("area_sigla") or (itens[0].get("area") if itens else "")
     area = cab.get("area") or AREAS.get(area_sigla, "SIMULADO")
     direita = " | ".join(x for x in [cab.get("dia", ""), cab.get("caderno", ""), cab.get("cor", "")] if x)
-    titulo = prova.get("titulo", "Simulado no estilo ENEM")
+    titulo = prova.get("titulo", "Simulado")
     instr = prova.get("instrucoes", INSTRUCOES_PADRAO)
     n0 = int(prova.get("numero_inicial", 1))
 
@@ -702,7 +732,7 @@ def gerar_tex(prova: dict, figs: Figuras, motor: str | None, gabarito: str) -> s
 \newcommand{\bolinha}[1]{\tikz[baseline=(c.base)]\node[circle,draw,line width=0.5pt,inner sep=0pt,minimum size=1.15em,font=\scriptsize\bfseries](c){#1};}
 \newcommand{\alt}[2]{\par\vspace{1.5pt}\noindent\hangindent=1.75em\hangafter=1\makebox[1.75em][l]{\bolinha{#1}}#2\par}
 \newenvironment{poema}{\par\begingroup\leftskip=1.2em\parskip=0pt\raggedright}{\par\endgroup\vspace{3pt}}
-""".replace("AREATXT", esc_latex(area)).replace("DIREITATXT", esc_latex(direita)).replace("AVISOTXT", esc_latex(AVISO)),
+""".replace("AREATXT", esc_latex(area)).replace("DIREITATXT", esc_latex(direita)).replace("AVISOTXT", esc_latex(rodape(prova))),
          r"\begin{document}"]
     # cabeçalho de capa (largura total)
     capa = [r"\twocolumn[{\begin{center}{\Large\bfseries " + tex_inline(titulo) + r"}\par\vspace{4pt}"]
@@ -748,12 +778,12 @@ def tex_gabarito(prova: dict, so_gabarito: bool = False) -> str:
         linhas.append(" & ".join(g for _, g in bloco) + r"\\\hline")
     L.append(r"\begin{center}\begin{tabular}{|" + "c|" * min(cols, len(pares) or 1) + r"}\hline" + "\n".join(linhas)
              + r"\end{tabular}\end{center}")
-    L.append(r"\section*{Gabarito comentado e ficha técnica}")
+    L.append(r"\section*{" + titulo_gabarito(prova) + "}")
     for k, item in enumerate(itens):
         n = item.get("numero", n0 + k)
         L.append(r"\needspace{6\baselineskip}\subsection*{Questão " + num_questao(n) + " — gabarito "
                  + esc_latex(item.get("gabarito", "?")) + "}")
-        ficha = ficha_tecnica(item)
+        ficha = ficha_tecnica(item, prova)
         if ficha:
             L.append(r"{\small " + " \\textbullet{} ".join(tex_inline(f) for f in ficha) + r"}\par")
         just = item.get("justificativas") or {}
@@ -769,8 +799,14 @@ def tex_gabarito(prova: dict, so_gabarito: bool = False) -> str:
     return "\n".join(L)
 
 
-def ficha_tecnica(item: dict) -> list:
+def ficha_tecnica(item: dict, prova: dict | None = None) -> list:
     f = []
+    if prova is not None and particular(prova):  # sem matriz, eixo, TRI nem tempo de prova
+        if item.get("objeto"):
+            f.append(f"Assunto: {item['objeto']}")
+        if item.get("dificuldade"):
+            f.append(f"Dificuldade: {item['dificuldade']}")
+        return f
     if item.get("area"):
         f.append(f"Área: {item['area']}")
     if item.get("competencia"):
@@ -886,7 +922,7 @@ def gerar_docx(prova: dict, figs: Figuras, destino: Path, gabarito: str, so_gaba
     hp.add_run(" ").font.size = Pt(8)
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    fr = fp.add_run(AVISO)
+    fr = fp.add_run(rodape(prova))
     fr.font.size, fr.font.color.rgb = Pt(6.5), RGBColor(90, 90, 90)
 
     def colunas(section, n):
@@ -1003,7 +1039,7 @@ def gerar_docx(prova: dict, figs: Figuras, destino: Path, gabarito: str, so_gaba
 
     if not so_gabarito:
         # capa: título + instruções em coluna única
-        pt = paragrafo(prova.get("titulo", "Simulado no estilo ENEM"), WD_ALIGN_PARAGRAPH.CENTER, 15, negrito=True)
+        pt = paragrafo(prova.get("titulo", "Simulado"), WD_ALIGN_PARAGRAPH.CENTER, 15, negrito=True)
         pt.paragraph_format.space_before = Pt(0)
         if prova.get("subtitulo"):
             paragrafo(prova["subtitulo"], WD_ALIGN_PARAGRAPH.CENTER, 9.5)
@@ -1074,12 +1110,12 @@ def gerar_docx(prova: dict, figs: Figuras, destino: Path, gabarito: str, so_gaba
                 rr = cell.paragraphs[0].add_run(txt)
                 rr.bold, rr.font.size = bold, Pt(9)
         paragrafo("")
-        paragrafo("Gabarito comentado e ficha técnica", WD_ALIGN_PARAGRAPH.LEFT, 13, negrito=True)
+        paragrafo(titulo_gabarito(prova), WD_ALIGN_PARAGRAPH.LEFT, 13, negrito=True)
         for k, item in enumerate(itens):
             n = item.get("numero", n0 + k)
             paragrafo(f"Questão {num_questao(n)} — gabarito {item.get('gabarito', '?')}", WD_ALIGN_PARAGRAPH.LEFT,
                       11, negrito=True, manter=True)
-            ficha = ficha_tecnica(item)
+            ficha = ficha_tecnica(item, prova)
             if ficha:
                 paragrafo(" • ".join(ficha), WD_ALIGN_PARAGRAPH.LEFT, 8.5, italico=True)
             for L_ in LETRAS:
@@ -1153,7 +1189,7 @@ def gerar_pdf_reportlab(prova: dict, figs: Figuras, destino: Path, gabarito: str
         c.drawRightString(W - mr - 4, H - 1.37 * cm, f"{direita}   {d.page}")
         c.setFillColor(HexColor("#555555"))
         c.setFont(regular, 6.5)
-        c.drawCentredString(W / 2, 1.0 * cm, AVISO)
+        c.drawCentredString(W / 2, 1.0 * cm, rodape(prova))
         if d.pageTemplate.id == "duas":
             c.setStrokeColor(black)
             c.setLineWidth(0.4)
@@ -1162,7 +1198,7 @@ def gerar_pdf_reportlab(prova: dict, figs: Figuras, destino: Path, gabarito: str
         c.restoreState()
 
     doc = BaseDocTemplate(str(destino), pagesize=A4, leftMargin=ml, rightMargin=mr, topMargin=mt, bottomMargin=mb,
-                          title=prova.get("titulo", "Simulado"), author="skill-enem")
+                          title=prova.get("titulo", "Simulado"), author="provo-gen")
     f1 = Frame(ml, mb, colw, H - mt - mb, id="c1", leftPadding=0, rightPadding=0)
     f2 = Frame(ml + colw + gap, mb, colw, H - mt - mb, id="c2", leftPadding=0, rightPadding=0)
     capa_h = 5.2 * cm if not so_gabarito else 0
@@ -1264,7 +1300,7 @@ def gerar_pdf_reportlab(prova: dict, figs: Figuras, destino: Path, gabarito: str
 
     story = []
     if not so_gabarito:
-        story.append(Paragraph(escape(prova.get("titulo", "Simulado no estilo ENEM")), s_tit))
+        story.append(Paragraph(escape(prova.get("titulo", "Simulado")), s_tit))
         if prova.get("subtitulo"):
             story.append(Paragraph(html(prova["subtitulo"]), s_cent))
         instr = prova.get("instrucoes", INSTRUCOES_PADRAO)
@@ -1347,11 +1383,11 @@ def gerar_pdf_reportlab(prova: dict, figs: Figuras, destino: Path, gabarito: str
                 estilo.append(("BACKGROUND", (0, r), (-1, r), HexColor("#eeeeee")))
             t.setStyle(TableStyle(estilo))
             story.append(t)
-        story.append(Paragraph("Gabarito comentado e ficha técnica", s_h))
+        story.append(Paragraph(titulo_gabarito(prova), s_h))
         for k, item in enumerate(itens):
             n = item.get("numero", n0 + k)
             bloco = [Paragraph(f"Questão {num_questao(n)} — gabarito {escape(item.get('gabarito', '?'))}", s_h2)]
-            ficha = ficha_tecnica(item)
+            ficha = ficha_tecnica(item, prova)
             if ficha:
                 bloco.append(Paragraph("<i>" + " • ".join(html(f) for f in ficha) + "</i>", s_small))
             for L_ in LETRAS:
@@ -1431,20 +1467,29 @@ def produzir(prova, figs, pasta, nome, gabarito, motor_pdf, motor_latex, so_gaba
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Gera caderno estilo ENEM (.tex, .pdf e .docx) a partir de JSON.")
+    ap = argparse.ArgumentParser(description="Gera caderno de questões (.tex, .pdf e .docx) a partir de JSON.")
     ap.add_argument("json", help="arquivo JSON com a prova (ver references/formatos-de-saida.md)")
-    ap.add_argument("--saida", default="saida_enem", help="pasta de saída (padrão: saida_enem)")
+    ap.add_argument("--saida", default="saida_provo_gen", help="pasta de saída (padrão: saida_provo_gen)")
     ap.add_argument("--nome", default=None, help="nome base dos arquivos (padrão: nome do JSON)")
     ap.add_argument("--gabarito", choices=["junto", "separado", "nenhum"], default="junto",
                     help="junto: gabarito comentado no fim do mesmo arquivo (padrão); separado: arquivos à parte")
     ap.add_argument("--motor-pdf", choices=["auto", "latex", "word", "reportlab"], default="auto")
     ap.add_argument("--latex", default=None, help="força um motor LaTeX (tectonic, xelatex, lualatex, pdflatex)")
+    ap.add_argument("--aula-particular", action="store_true",
+                    help="cabeçalho genérico, sem ENEM/caderno/dia/Inep e sem ficha da matriz (pedido \"AULA PARTICULAR\")")
+    ap.add_argument("--livre", action="store_true",
+                    help="questões fora do padrão ENEM: mesmo layout genérico da aula particular")
     a = ap.parse_args(argv)
 
     caminho = Path(a.json)
     prova = json.loads(caminho.read_text(encoding="utf-8"))
     if isinstance(prova, list):
         prova = {"itens": prova}
+    if a.aula_particular:
+        prova["modo"] = "aula_particular"
+    elif a.livre:
+        prova["modo"] = "livre"
+    aplicar_modo(prova)
     if not prova.get("itens"):
         sys.exit("JSON sem 'itens'.")
     pasta = Path(a.saida)

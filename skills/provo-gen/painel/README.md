@@ -1,6 +1,6 @@
 # matheusmaia questões — painel ao vivo
 
-Painel local que mostra a **skill-enem** criando as questões, no estilo de um editor: briefing, Matriz de
+Painel local que mostra a **provo-gen** criando as questões, no estilo de um editor: briefing, Matriz de
 Referência acendendo habilidade por habilidade, registro do enxame (11 agentes com cursor e cor), a página do
 caderno do ENEM sendo diagramada ao vivo, ficha técnica, distribuição da TRI, grade de gabarito, distratores e
 a timeline com as trilhas TEXTO-BASE, FIGURA, COMANDO, ALTERNATIVAS, REVISÃO e EXPORT. Ele não mexe nas
@@ -11,7 +11,7 @@ questões: só lê o que a skill escreve.
 Dê dois cliques em **`abrir-painel-questoes.command`** (nesta pasta ou na raiz do repositório). Ou rode:
 
 ```bash
-python3 ~/.claude/skills/skill-enem/painel/server.py      # http://localhost:8789
+python3 ~/.claude/skills/provo-gen/painel/server.py      # http://localhost:8789
 ```
 
 O painel só aceita conexões deste computador (127.0.0.1).
@@ -42,8 +42,8 @@ Dica para gravar: tela cheia no navegador (⌃⌘F), `⌘⇧5` para gravar e `?a
 
 ## Onde ele procura gerações
 
-No registro `~/.skill-enem/projetos.json` (o `emit.py` e o `painel_json.py` registram a pasta sozinhos) e nas
-subpastas de `~/questoes-enem`, `~/Documents/questoes-enem`, `~/Desktop/questoes-enem` e `saida_enem/`, desde
+No registro `~/.provo-gen/projetos.json` (o `emit.py` e o `painel_json.py` registram a pasta sozinhos) e nas
+subpastas de `~/provo-gen` (e, das versões antigas, `~/questoes-enem`), também em `Documents` e `Desktop`,, desde
 que tenham `painel.json` ou `painel_eventos.jsonl`.
 
 ## Como a skill alimenta o painel
@@ -67,7 +67,7 @@ uma prévia do gráfico a partir dos dados do item. O texto de cada habilidade e
 Sequência típica (a regra completa está na seção "Painel ao vivo" do `SKILL.md`):
 
 ```bash
-P=~/.claude/skills/skill-enem/painel; G=~/questoes-enem/citologia-5q
+P=~/.claude/skills/provo-gen/painel; G=~/provo-gen/citologia-5q
 python3 $P/painel_json.py $G --area CN --tema "Citologia" --n-itens 5 --estado gerando
 python3 $P/emit.py $G matriz "Q01 → CN-H14 · eixo CF"
 python3 $P/painel_json.py $G --itens '{"numero":1, "habilidade":"CN-H14", ...}'

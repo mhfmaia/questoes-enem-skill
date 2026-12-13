@@ -23,7 +23,7 @@ CABECALHO = re.compile(r"Q\s*U\s*E\s*S\s*T\s*[ÃãAa]\s*O\s*0?(\d{1,3})\b", re.I
 
 
 def baixar(url, destino):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (analise-corpus skill-enem)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (analise-corpus provo-gen)"})
     with urllib.request.urlopen(req, timeout=120) as r:
         destino.write_bytes(r.read())
 

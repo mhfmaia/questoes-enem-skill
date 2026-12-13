@@ -1,16 +1,19 @@
-# skill-enem · Questões no padrão ENEM para professores
+# provo-gen · Questões e provas para professores
 
-**Skill gratuita e de código aberto** que faz o Claude (e o ChatGPT) elaborar **itens inéditos idênticos ao estilo
-do ENEM** e entregar **sempre um Word (.docx) e um PDF** no layout do caderno de prova: faixa da área, duas colunas,
+**Skill gratuita e de código aberto** que faz o Claude (e o ChatGPT) elaborar **questões inéditas de qualquer
+disciplina** (provas, listas, simulados, vestibular, ENEM, aula particular) e entregar **sempre um Word (.docx) e um PDF** no layout do caderno de prova: faixa da área, duas colunas,
 "QUESTÃO 01", alternativas com a letra no círculo, gráficos, tabelas e figuras, gabarito comentado e ficha técnica.
 
-Baseada nos documentos oficiais do INEP (Matriz de Referência, Guia de Elaboração e Revisão de Itens, Procedimentos
+Não é só para o ENEM: por padrão, as questões saem com cabeçalho genérico. Cite o ENEM no pedido para receber o padrão
+completo, com habilidade da matriz e TRI, ou escreva "AULA PARTICULAR" para uma lista sem nenhuma menção a ele.
+
+O padrão ENEM é baseado nos documentos oficiais do INEP (Matriz de Referência, Guia de Elaboração e Revisão de Itens, Procedimentos
 de Análise e Guia da TRI) e na análise de **3.510 itens** das provas regulares de 2009 a 2025.
 
 Criada por **Matheus Maia** · Instagram [@matheusmaiabio](https://www.instagram.com/matheusmaiabio/)
 
 ```
-/skill-enem 5 questões de Química sobre pH, dificuldade média, com um gráfico
+/provo-gen 5 questões de Química sobre pH, dificuldade média, com um gráfico
 ```
 
 | Página 1 do PDF gerado | Questão com figura geométrica |
@@ -50,7 +53,8 @@ Exemplo completo: [PDF](exemplos/saida/simulado-exemplo.pdf) · [Word](exemplos/
 ## O que a skill faz
 
 - **Gera itens inéditos** de Linguagens (inclusive inglês e espanhol), Ciências Humanas, Ciências da Natureza e
-  Matemática, cada um ligado a **uma habilidade** da Matriz de Referência (ex.: `CN-H17`).
+  Matemática, e de qualquer outra disciplina; no padrão ENEM, cada um
+  ligado a **uma habilidade** da Matriz de Referência (ex.: `CN-H17`).
 - Segue as **regras oficiais do BNI/INEP**: situação-problema contextualizada, comando sem negativas, cinco
   alternativas paralelas, gabarito único e **distratores plausíveis**, cada um baseado num erro real de raciocínio.
 - **Imita o estilo das provas**: comandos típicos de cada área, tamanho dos textos, formato das referências,
@@ -69,15 +73,15 @@ Escolha **um** caminho. Todos são gratuitos.
 
 ### 1. Claude (site e aplicativo) · claude.ai
 
-1. Baixe **`skill-enem.zip`** na página [Releases](../../releases/latest) deste repositório (não descompacte).
+1. Baixe **`provo-gen.zip`** na página [Releases](../../releases/latest) deste repositório (não descompacte).
 2. No Claude, abra **Configurações → Capacidades** e ative **Execução de código e criação de arquivos**
    (é ela que gera o Word e o PDF).
-3. Na mesma tela, em **Skills**, clique em **Enviar skill** e selecione o `skill-enem.zip`.
+3. Na mesma tela, em **Skills**, clique em **Enviar skill** e selecione o `provo-gen.zip`.
 4. Ative a skill e, em qualquer conversa, digite:
    ```
-   /skill-enem 3 questões de História sobre a Era Vargas
+   /provo-gen 3 questões de História sobre a Era Vargas
    ```
-   Pedir "questões estilo ENEM sobre…" também ativa a skill automaticamente.
+   Pedir "crie questões sobre…" também ativa a skill automaticamente.
 
 > O nome dos menus pode mudar um pouco com as atualizações do Claude. Se não encontrar, procure por "Skills" nas configurações.
 
@@ -87,10 +91,10 @@ Dentro do Claude Code (terminal, aplicativo de desktop ou extensão do VS Code),
 
 ```
 /plugin marketplace add mhfmaia/questoes-enem-skill
-/plugin install skill-enem@skill-enem
+/plugin install provo-gen@provo-gen
 ```
 
-Depois use `/skill-enem …` (em algumas versões o comando aparece como `/skill-enem:skill-enem`).
+Depois use `/provo-gen …` (em algumas versões o comando aparece como `/provo-gen:provo-gen`).
 
 ### 3. Terminal: macOS, Linux e Windows
 
@@ -112,44 +116,46 @@ Opções dos instaladores:
 
 | macOS/Linux | Windows | O que faz |
 |---|---|---|
-| `--claude` (padrão) | `-Claude` | Claude Code: `~/.claude/skills/skill-enem` |
-| `--codex` | `-Codex` | OpenAI Codex CLI: `~/.codex/skills/skill-enem` |
+| `--claude` (padrão) | `-Claude` | Claude Code: `~/.claude/skills/provo-gen` |
+| `--codex` | `-Codex` | OpenAI Codex CLI: `~/.codex/skills/provo-gen` |
 | `--agents` | `-Agents` | pasta genérica `~/.agents/skills` (outros agentes compatíveis) |
 | `--projeto` | `-Projeto` | só no projeto atual: `./.claude/skills` |
 | `--todos` | `-Todos` | todos os destinos acima |
 | `--deps` | `-Deps` | instala `python-docx`, `matplotlib`, `reportlab`, `pymupdf` |
 | `--desinstalar` | `-Desinstalar` | remove a skill |
 
-Depois, abra o Claude Code (`claude`) e digite `/skill-enem …`. No Codex CLI, peça "use a skill-enem para…".
+Depois, abra o Claude Code (`claude`) e digite `/provo-gen …`. No Codex CLI, peça "use a provo-gen para…".
 
 ### 4. ChatGPT
 
 O ChatGPT usa um **GPT personalizado**, e as instruções e os arquivos já estão prontos:
 
-1. Baixe **`skill-enem-chatgpt.zip`** em [Releases](../../releases/latest) e descompacte.
+1. Baixe **`provo-gen-chatgpt.zip`** em [Releases](../../releases/latest) e descompacte.
 2. Siga o passo a passo de [`gpt/COMO-CRIAR-O-GPT.md`](gpt/COMO-CRIAR-O-GPT.md): cole as instruções, envie os
    arquivos de conhecimento e ative o **Interpretador de código** (obrigatório para gerar Word e PDF).
 3. Compartilhe o link do seu GPT com outros professores, se quiser.
 
 ### 5. Instalação manual
 
-Copie a pasta [`skills/skill-enem`](skills/skill-enem) para a pasta de skills da sua ferramenta
+Copie a pasta [`skills/provo-gen`](skills/provo-gen) para a pasta de skills da sua ferramenta
 (ex.: `~/.claude/skills/`). A skill segue o padrão aberto `SKILL.md` (pasta com `SKILL.md`, `references/`,
 `scripts/` e `assets/`).
 
 ## Como usar
 
-Comece a mensagem com **`/skill-enem`** e descreva o que precisa. Exemplos:
+Comece a mensagem com **`/provo-gen`** e descreva o que precisa. Exemplos:
 
 ```
-/skill-enem 5 questões de Biologia sobre vacinas, nível médio
-/skill-enem 10 questões de Matemática sobre porcentagem com gráficos e tabelas, para 3ª série
-/skill-enem simulado de Ciências Humanas com 45 questões, gabarito em arquivo separado
-/skill-enem 2 questões de inglês (língua estrangeira) sobre mudanças climáticas
-/skill-enem questão de Física (habilidade CN-H21) em três versões: fácil, média e difícil
-/skill-enem revise esta questão da minha prova: [cole a questão]
-/skill-enem use este texto como base e faça 3 itens com habilidades diferentes: [cole o texto e a referência]
-/skill-enem explique para meus alunos como a TRI calcula a nota
+/provo-gen 5 questões de Biologia sobre vacinas, nível médio
+/provo-gen 10 questões de Matemática sobre porcentagem com gráficos e tabelas, para 3ª série
+/provo-gen prova de História para o 8º ano sobre a Revolução Francesa, 10 questões
+/provo-gen 10 questões de fotossíntese para AULA PARTICULAR
+/provo-gen simulado ENEM de Ciências Humanas com 45 questões, gabarito em arquivo separado
+/provo-gen 2 questões de inglês (língua estrangeira) sobre mudanças climáticas
+/provo-gen questão de Física (habilidade CN-H21) em três versões: fácil, média e difícil
+/provo-gen revise esta questão da minha prova: [cole a questão]
+/provo-gen use este texto como base e faça 3 itens com habilidades diferentes: [cole o texto e a referência]
+/provo-gen explique para meus alunos como a TRI calcula a nota
 ```
 
 Se você não disser a habilidade, a dificuldade ou o formato, a skill escolhe e informa na ficha técnica.
@@ -161,7 +167,7 @@ Se você não disser a habilidade, a dificuldade ou o formato, a skill escolhe e
 2. **Comando** no estilo da área.
 3. **Alternativas A–E**, com gabarito único e quatro distratores plausíveis.
 4. **Gabarito comentado**: por que cada alternativa está certa ou errada, e qual erro cada distrator representa.
-5. **Ficha técnica**: área, competência, habilidade, eixo cognitivo, objeto de conhecimento, dificuldade estimada,
+5. **Ficha técnica**: assunto e dificuldade; no padrão ENEM, também área, competência, habilidade, eixo cognitivo, objeto de conhecimento, dificuldade estimada,
    parâmetro *b* estimado e tempo médio.
 
 ## Word, PDF e LaTeX
@@ -185,12 +191,12 @@ LaTeX é **opcional** (melhora o acabamento do PDF). A forma mais leve é o [Tec
 Você também pode usar o gerador por conta própria:
 
 ```bash
-python skills/skill-enem/scripts/gerar_prova.py minha-prova.json --saida saida --nome simulado
-python skills/skill-enem/scripts/gerar_prova.py minha-prova.json --gabarito separado   # caderno do aluno + gabarito
+python skills/provo-gen/scripts/gerar_prova.py minha-prova.json --saida saida --nome simulado
+python skills/provo-gen/scripts/gerar_prova.py minha-prova.json --gabarito separado   # caderno do aluno + gabarito
 ```
 
-O formato do JSON está em [`references/formatos-de-saida.md`](skills/skill-enem/references/formatos-de-saida.md),
-e há um modelo pronto em [`assets/modelo-prova.json`](skills/skill-enem/assets/modelo-prova.json).
+O formato do JSON está em [`references/formatos-de-saida.md`](skills/provo-gen/references/formatos-de-saida.md),
+e há um modelo pronto em [`assets/modelo-prova.json`](skills/provo-gen/assets/modelo-prova.json).
 
 ## Gráficos e imagens (e o custo de cada um)
 
@@ -206,7 +212,7 @@ imagem no Word. Imagens geradas por IA são marcadas como "Imagem ilustrativa ge
 
 ## Ferramentas extras para o professor
 
-Todas ficam em `skills/skill-enem/scripts/` e as três primeiras não exigem instalar nada além do Python.
+Todas ficam em `skills/provo-gen/scripts/` e as três primeiras não exigem instalar nada além do Python.
 
 ```bash
 # Confere se as questões seguem as regras do INEP (comando negativo, 5 alternativas, ordem numérica, referências...)
@@ -235,22 +241,22 @@ parte (texto-base, figura, comando, alternativas, gabarito), ficha técnica, dis
 gabarito, distratores com o erro que cada um captura e uma timeline por item. Tem modo **AO VIVO** e modo
 **REPLAY** (~40 a 60 s, bom para gravar a tela e fazer conteúdo).
 
-Abra com dois cliques em `abrir-painel-questoes.command` ou rode `python3 skills/skill-enem/painel/server.py` e
+Abra com dois cliques em `abrir-painel-questoes.command` ou rode `python3 skills/provo-gen/painel/server.py` e
 acesse http://localhost:8789 (só este computador acessa). Replay automático:
-`http://localhost:8789/?projeto=<pasta>&auto=1`. Detalhes em [`skills/skill-enem/painel/README.md`](skills/skill-enem/painel/README.md).
+`http://localhost:8789/?projeto=<pasta>&auto=1`. Detalhes em [`skills/provo-gen/painel/README.md`](skills/provo-gen/painel/README.md).
 
 ## Base técnica: INEP, provas e TRI
 
 - **Matriz de Referência do Enem** (INEP, 2026): 5 eixos cognitivos, 30 competências de área, 120 habilidades e os
-  objetos de conhecimento, transcritos em [`matriz-de-referencia.md`](skills/skill-enem/references/matriz-de-referencia.md).
+  objetos de conhecimento, transcritos em [`matriz-de-referencia.md`](skills/provo-gen/references/matriz-de-referencia.md).
 - **Guia de Elaboração e Revisão de Itens** (INEP/BNI, 2010): estrutura do item, regras do texto-base, do comando e
-  das alternativas, e ficha de revisão. Resumido em [`anatomia-do-item.md`](skills/skill-enem/references/anatomia-do-item.md)
-  e [`checklist-revisao.md`](skills/skill-enem/references/checklist-revisao.md).
+  das alternativas, e ficha de revisão. Resumido em [`anatomia-do-item.md`](skills/provo-gen/references/anatomia-do-item.md)
+  e [`checklist-revisao.md`](skills/provo-gen/references/checklist-revisao.md).
 - **Enem: Procedimentos de Análise** (INEP, 2021) e **Entenda a sua nota no Enem** (INEP, 2021): modelo logístico de
   3 parâmetros, EAP, escala 500/100, coerência pedagógica, TCT e bisserial. Resumidos em
-  [`tri-e-dificuldade.md`](skills/skill-enem/references/tri-e-dificuldade.md).
+  [`tri-e-dificuldade.md`](skills/provo-gen/references/tri-e-dificuldade.md).
 - **Provas e gabaritos 1998–2025** (página oficial do INEP): 49 cadernos analisados, 3.510 itens da era TRI.
-  Resultados em [`estatisticas-provas.md`](skills/skill-enem/references/estatisticas-provas.md); para reproduzir,
+  Resultados em [`estatisticas-provas.md`](skills/provo-gen/references/estatisticas-provas.md); para reproduzir,
   rode [`ferramentas/analisar_corpus.py`](ferramentas/analisar_corpus.py).
 
 Links oficiais:
@@ -263,8 +269,8 @@ Links oficiais:
 
 ```
 questoes-enem-skill/
-├── skills/skill-enem/              ← a skill (é isto que vai para o Claude/Codex)
-│   ├── SKILL.md                    ← instruções principais e comando /skill-enem
+├── skills/provo-gen/              ← a skill (é isto que vai para o Claude/Codex)
+│   ├── SKILL.md                    ← instruções principais e comando /provo-gen
 │   ├── references/                 ← matriz, regras do item, padrões por área, TRI, checklist, formatos, estatísticas
 │   ├── scripts/                    ← gerar_prova.py, validar_item.py, analisar_respostas.py, simular_tri.py
 │   ├── painel/                     ← painel ao vivo "matheusmaia questões" (server.py, index.html, emit.py, painel_json.py)
@@ -292,7 +298,7 @@ questoes-enem-skill/
 
 1. Para publicar uma versão nova, atualize a versão em `.claude-plugin/*.json` e em `SKILL.md` e rode
    `git tag vX.Y.Z && git push --tags`. O GitHub Actions testa tudo (inclusive a compilação LaTeX) e anexa
-   `skill-enem.zip` e `skill-enem-chatgpt.zip` à página de Releases.
+   `provo-gen.zip` e `provo-gen-chatgpt.zip` à página de Releases.
 2. Para gerar os .zip localmente: `python ferramentas/empacotar.py` (saem em `dist/`).
 3. Se fizer um *fork*, troque `mhfmaia` pelo seu usuário do GitHub em todo o projeto:
    ```bash

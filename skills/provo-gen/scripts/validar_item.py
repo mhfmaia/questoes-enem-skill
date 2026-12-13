@@ -65,7 +65,7 @@ def blocos_texto(item) -> str:
     return "\n".join(partes)
 
 
-def validar(item: dict, idx: int):
+def validar(item: dict, idx: int, livre: bool = False):
     E, A = [], []  # erros, avisos
     alts = item.get("alternativas")
     if isinstance(alts, dict):
@@ -151,7 +151,9 @@ def validar(item: dict, idx: int):
     # ficha técnica
     hab = str(item.get("habilidade", ""))
     m = re.fullmatch(r"(LC|MT|CN|CH)-H(\d{1,2})", hab)
-    if not m:
+    if not m and livre and not hab:
+        pass  # fora do padrão ENEM a habilidade da matriz é opcional
+    elif not m:
         E.append("habilidade ausente ou fora do padrão (ex.: CN-H17)")
     else:
         area, n = m.group(1), int(m.group(2))
@@ -170,7 +172,7 @@ def validar(item: dict, idx: int):
     # texto-base e referências
     tb = blocos_texto(item)
     if not tb.strip() and not item.get("blocos"):
-        A.append("item sem texto-base (o ENEM quase sempre contextualiza)")
+        A.append("item sem texto-base (contextualize sempre que puder)")
     refs = re.findall(r"Dispon[íi]vel em:?\s*([^\s.]+(?:\.[^\s.]+)+)", tb)
     for r in refs:
         if r.startswith("http"):
@@ -216,16 +218,17 @@ def validar_conjunto(itens):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Valida itens no padrão ENEM/INEP.")
+    ap = argparse.ArgumentParser(description="Valida questões (padrão livre, ENEM ou aula particular).")
     ap.add_argument("json")
     ap.add_argument("--json", dest="saida_json", action="store_true", help="relatório em JSON")
     a = ap.parse_args(argv)
     dados = json.load(open(a.json, encoding="utf-8"))
     itens = dados["itens"] if isinstance(dados, dict) else dados
     n0 = int(dados.get("numero_inicial", 1)) if isinstance(dados, dict) else 1
+    livre = isinstance(dados, dict) and dados.get("modo") in ("livre", "aula_particular")
     rel, total_e = [], 0
     for k, it in enumerate(itens):
-        e, w = validar(it, k)
+        e, w = validar(it, k, livre)
         total_e += len(e)
         rel.append({"questao": it.get("numero", n0 + k), "erros": e, "avisos": w})
     conj = validar_conjunto(itens)

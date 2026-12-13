@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador da skill-enem para macOS e Linux.
+# Instalador da provo-gen para macOS e Linux.
 # Uso rápido:
 #   curl -fsSL https://raw.githubusercontent.com/mhfmaia/questoes-enem-skill/main/install/install.sh | bash
 # Opções (depois de "bash -s --" quando usar curl):
@@ -12,9 +12,9 @@
 #   --desinstalar remove a skill dos destinos escolhidos
 set -euo pipefail
 
-REPO="${SKILL_ENEM_REPO:-mhfmaia/questoes-enem-skill}"
-RAMO="${SKILL_ENEM_RAMO:-main}"
-NOME="skill-enem"
+REPO="${PROVO_GEN_REPO:-mhfmaia/questoes-enem-skill}"
+RAMO="${PROVO_GEN_RAMO:-main}"
+NOME="provo-gen"
 destinos=()
 deps=0
 desinstalar=0
@@ -84,7 +84,7 @@ fi
 cat <<'MSG'
 
 Pronto! Como usar:
-  • Claude Code: abra o terminal, rode "claude" e digite:  /skill-enem 5 questões de Química sobre pH
-  • Codex CLI:   rode "codex" e peça: "use a skill-enem para criar 5 questões de Química sobre pH"
+  • Claude Code: abra o terminal, rode "claude" e digite:  /provo-gen 5 questões de Química sobre pH
+  • Codex CLI:   rode "codex" e peça: "use a provo-gen para criar 5 questões de Química sobre pH"
 Para PDF com acabamento LaTeX, instale também um LaTeX (opcional): https://tectonic-typesetting.github.io
 MSG

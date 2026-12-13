@@ -1,7 +1,7 @@
 # Formatos de saída
 
 **Regra da skill:** toda vez que a skill gerar itens, entregue **sempre** um arquivo **Word (.docx)** e um **PDF**
-no layout do caderno do ENEM, produzidos a partir de LaTeX. O caminho padrão é:
+no layout de caderno de prova, produzidos a partir de LaTeX. O caminho padrão é:
 
 ```
 itens em JSON  ──►  scripts/gerar_prova.py  ──►  prova.tex  +  prova.pdf  +  prova.docx  (+ figuras/)
@@ -23,12 +23,17 @@ python scripts/gerar_prova.py itens.json --saida saida --nome simulado-cn
 - **.tex**: sempre salvo junto. O professor pode abrir no Overleaf e compilar com XeLaTeX (ou pdfLaTeX).
 - Por padrão o gabarito comentado e a ficha técnica vão **no fim do mesmo arquivo**, em nova página.
   Use `--gabarito separado` para gerar `*_gabarito.pdf/.docx` (caderno do aluno sem respostas).
+- **Livre e AULA PARTICULAR**: com `"modo": "livre"` ou `"modo": "aula_particular"` no JSON (ou `--livre` /
+  `--aula-particular`), o layout é o mesmo, mas
+  o cabeçalho fica genérico (só `cabecalho.area`, padrão "LISTA DE EXERCÍCIOS"; `dia`, `caderno` e `cor` são
+  ignorados), sem rodapé do Inep, com instruções de lista e com o gabarito mostrando só assunto e dificuldade.
+  Use `"rodape": "…"` se o professor quiser um rodapé próprio.
 - Se faltar uma biblioteca, instale com `pip install …` e rode de novo. Se o ambiente não permitir executar
   código (ex.: chat sem execução), entregue o JSON e o `.tex` completos em blocos de código e explique ao professor
   como gerar os arquivos no computador (ver README do projeto).
 - Ao terminar, **apresente os arquivos para download** e diga qual motor gerou o PDF.
 
-## 2. Layout (igual ao caderno do ENEM)
+## 2. Layout (caderno de prova)
 
 - A4, **duas colunas** com fio separador, fonte sem serifa (Arial/Helvetica/TeX Gyre Heros) de 10 pt.
 - **Faixa preta no topo** com a área em branco à esquerda e "DIA | CADERNO | COR | página" à direita.
@@ -36,7 +41,7 @@ python scripts/gerar_prova.py itens.json --saida saida --nome simulado-cn
 - Alternativas com a **letra dentro de um círculo**, recuo deslocado, sem parênteses.
 - Figuras centralizadas na largura da coluna; tabelas com cabeçalho cinza.
 - Cada item fica inteiro numa coluna sempre que couber.
-- Rodapé discreto: "Material didático elaborado com a skill-enem. Não é material oficial do Inep."
+- Rodapé discreto (só no padrão ENEM): "Material didático elaborado com a provo-gen. Não é material oficial do Inep."
   (não remova: evita que o simulado seja confundido com uma prova oficial; não use logotipos do Inep/MEC).
 
 ## 3. JSON da prova

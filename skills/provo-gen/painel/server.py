@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""matheusmaia questões — painel ao vivo da skill-enem.
+"""matheusmaia questões — painel ao vivo da provo-gen.
 
 Servidor local (só 127.0.0.1) que acha as gerações de questões da skill, entrega o estado
 (painel.json + arquivos .tex/.docx/.pdf + figuras) e os eventos (painel_eventos.jsonl) para o
@@ -27,10 +27,13 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-CFG = Path(os.environ.get("SKILL_ENEM_HOME", HOME / ".skill-enem"))
+CFG = Path(os.environ.get("PROVO_GEN_HOME", HOME / ".provo-gen"))
 REG = CFG / "projetos.json"
 # pastas onde as gerações costumam ficar (cada subpasta com painel.json ou eventos é uma geração)
-ROOTS = [HOME / "questoes-enem", HOME / "Documents" / "questoes-enem", HOME / "Desktop" / "questoes-enem",
+ROOTS = [HOME / "provo-gen", HOME / "Documents" / "provo-gen", HOME / "Desktop" / "provo-gen",
+         HOME / "saida_provo_gen",
+         # pastas usadas pelas versões antigas
+         HOME / "questoes-enem", HOME / "Documents" / "questoes-enem", HOME / "Desktop" / "questoes-enem",
          HOME / "saida_enem", HOME / "Documents" / "saida_enem", HOME / "Desktop" / "saida_enem"]
 
 LOCK = threading.Lock()
