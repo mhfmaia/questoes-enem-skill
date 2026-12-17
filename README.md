@@ -1,6 +1,6 @@
 # provo-gen · Questões e provas para professores
 
-**Skill gratuita e de código aberto** que faz o Claude (e o ChatGPT) elaborar **questões inéditas de qualquer
+**Skill gratuita e de código aberto** que faz o Claude (e também o ChatGPT e o Gemini) elaborar **questões inéditas de qualquer
 disciplina** (provas, listas, simulados, vestibular, ENEM, aula particular) e entregar **sempre um Word (.docx) e um PDF** no layout do caderno de prova: faixa da área, duas colunas,
 "QUESTÃO 01", alternativas com a letra no círculo, gráficos, tabelas e figuras, gabarito comentado e ficha técnica.
 
@@ -34,7 +34,8 @@ Exemplo completo: [PDF](exemplos/saida/simulado-exemplo.pdf) · [Word](exemplos/
   - [Claude Code pelo chat (plugin)](#2-claude-code-pelo-chat-plugin)
   - [Terminal: macOS, Linux e Windows](#3-terminal-macos-linux-e-windows)
   - [ChatGPT](#4-chatgpt)
-  - [Instalação manual](#5-instalação-manual)
+  - [Gemini](#5-gemini)
+  - [Instalação manual](#6-instalação-manual)
 - [Como usar](#como-usar)
 - [O que vem em cada questão](#o-que-vem-em-cada-questão)
 - [Word, PDF e LaTeX](#word-pdf-e-latex)
@@ -118,13 +119,14 @@ Opções dos instaladores:
 |---|---|---|
 | `--claude` (padrão) | `-Claude` | Claude Code: `~/.claude/skills/provo-gen` |
 | `--codex` | `-Codex` | OpenAI Codex CLI: `~/.codex/skills/provo-gen` |
+| `--gemini` | `-Gemini` | Gemini CLI: `~/.gemini/skills/provo-gen` e o comando `/provo-gen` |
 | `--agents` | `-Agents` | pasta genérica `~/.agents/skills` (outros agentes compatíveis) |
 | `--projeto` | `-Projeto` | só no projeto atual: `./.claude/skills` |
 | `--todos` | `-Todos` | todos os destinos acima |
 | `--deps` | `-Deps` | instala `python-docx`, `matplotlib`, `reportlab`, `pymupdf` |
 | `--desinstalar` | `-Desinstalar` | remove a skill |
 
-Depois, abra o Claude Code (`claude`) e digite `/provo-gen …`. No Codex CLI, peça "use a provo-gen para…".
+Depois, abra o Claude Code (`claude`) ou o Gemini CLI (`gemini`) e digite `/provo-gen …`. No Codex CLI, peça "use a provo-gen para…".
 
 ### 4. ChatGPT
 
@@ -135,10 +137,27 @@ O ChatGPT usa um **GPT personalizado**, e as instruções e os arquivos já est�
    arquivos de conhecimento e ative o **Interpretador de código** (obrigatório para gerar Word e PDF).
 3. Compartilhe o link do seu GPT com outros professores, se quiser.
 
-### 5. Instalação manual
+### 5. Gemini
+
+**Gemini CLI (terminal)**: a skill completa, com o mesmo layout de Word e PDF. Rode no terminal:
+
+```bash
+gemini extensions install https://github.com/mhfmaia/questoes-enem-skill
+```
+
+Depois instale as bibliotecas (`pip install python-docx matplotlib reportlab pymupdf`), abra o `gemini` e digite
+`/provo-gen …`. Na primeira vez, aceite ativar a skill e rodar os scripts.
+
+**Gem (site e app do Gemini)**: baixe **`provo-gen-gemini.zip`** em [Releases](../../releases/latest), crie um Gem
+com as instruções e os arquivos de conhecimento do pacote. O Word e o PDF são criados pelo próprio Gemini, com um
+layout mais simples que o do terminal.
+
+Passo a passo das duas opções: [`gemini/COMO-USAR-NO-GEMINI.md`](gemini/COMO-USAR-NO-GEMINI.md).
+
+### 6. Instalação manual
 
 Copie a pasta [`skills/provo-gen`](skills/provo-gen) para a pasta de skills da sua ferramenta
-(ex.: `~/.claude/skills/`). A skill segue o padrão aberto `SKILL.md` (pasta com `SKILL.md`, `references/`,
+(ex.: `~/.claude/skills/` ou `~/.gemini/skills/`). A skill segue o padrão aberto `SKILL.md` (pasta com `SKILL.md`, `references/`,
 `scripts/` e `assets/`).
 
 ## Como usar
@@ -181,6 +200,7 @@ A skill monta a prova num JSON e roda `scripts/gerar_prova.py`, que gera **três
 | `.docx` | Word editável com duas colunas, faixa da área, figuras, tabelas e gabarito. |
 
 No Claude (site) e no ChatGPT, tudo isso roda no ambiente de código da própria plataforma: você só baixa os arquivos.
+No Gem do Gemini, o Word e o PDF são criados pelo próprio Gemini, com layout mais simples (veja [Gemini](#5-gemini)).
 No computador, o gerador precisa de Python 3 e de:
 
 ```bash
@@ -235,7 +255,7 @@ Bruno,B,C,B,D
 
 ## Painel ao vivo: matheusmaia questões
 
-No Claude Code e no Codex (com terminal), a skill alimenta um painel local que mostra as questões sendo criadas:
+No Claude Code, no Codex e no Gemini CLI (com terminal), a skill alimenta um painel local que mostra as questões sendo criadas:
 briefing, Matriz de Referência acendendo a cada habilidade usada, a página do caderno sendo diagramada parte por
 parte (texto-base, figura, comando, alternativas, gabarito), ficha técnica, distribuição da TRI, grade de
 gabarito, distratores com o erro que cada um captura e uma timeline por item. Tem modo **AO VIVO** e modo
@@ -276,6 +296,9 @@ questoes-enem-skill/
 │   ├── painel/                     ← painel ao vivo "matheusmaia questões" (server.py, index.html, emit.py, painel_json.py)
 │   └── assets/modelo-prova.json    ← modelo de JSON com gráfico, tabela, desenho e TikZ
 ├── gpt/                            ← instruções e passo a passo do GPT personalizado (ChatGPT)
+├── gemini/                         ← instruções do Gem e passo a passo do Gemini (site e terminal)
+├── gemini-extension.json           ← manifesto da extensão do Gemini CLI
+├── commands/provo-gen.toml         ← comando /provo-gen do Gemini CLI
 ├── install/                        ← install.sh (macOS/Linux) e install.ps1 (Windows)
 ├── .claude-plugin/                 ← plugin.json e marketplace.json (instalação pelo chat do Claude Code)
 ├── exemplos/                       ← simulado de exemplo (JSON) e arquivos gerados (PDF, DOCX, TEX)
@@ -296,9 +319,9 @@ questoes-enem-skill/
 
 ## Para quem mantém o repositório
 
-1. Para publicar uma versão nova, atualize a versão em `.claude-plugin/*.json` e em `SKILL.md` e rode
+1. Para publicar uma versão nova, atualize a versão em `.claude-plugin/*.json`, `gemini-extension.json` e `SKILL.md` e rode
    `git tag vX.Y.Z && git push --tags`. O GitHub Actions testa tudo (inclusive a compilação LaTeX) e anexa
-   `provo-gen.zip` e `provo-gen-chatgpt.zip` à página de Releases.
+   `provo-gen.zip`, `provo-gen-chatgpt.zip` e `provo-gen-gemini.zip` à página de Releases.
 2. Para gerar os .zip localmente: `python ferramentas/empacotar.py` (saem em `dist/`).
 3. Se fizer um *fork*, troque `mhfmaia` pelo seu usuário do GitHub em todo o projeto:
    ```bash

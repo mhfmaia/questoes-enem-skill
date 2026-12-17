@@ -3,14 +3,14 @@
   "owner": { "name": "Matheus Maia", "url": "https://www.instagram.com/matheusmaiabio/" },
   "metadata": {
     "description": "Skill gratuita para professores: questões e provas de qualquer disciplina com Word e PDF.",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "plugins": [
     {
       "name": "provo-gen",
       "source": "./",
       "description": "Gera questões de qualquer disciplina (provas, listas, simulados, ENEM, aula particular) com Word e PDF, gráficos e gabarito comentado.",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "category": "education"
     }
   ]

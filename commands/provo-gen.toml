@@ -1,0 +1,9 @@
+description = "provo-gen: cria questões inéditas com Word e PDF prontos para imprimir"
+prompt = """
+Ative a skill provo-gen (ferramenta activate_skill) e siga as instruções do SKILL.md dela, lendo as referências
+e usando os scripts da pasta da skill, para atender a este pedido do professor:
+
+{{args}}
+
+Se o pedido estiver vazio, mostre a saudação do arquivo BOAS-VINDAS.md da skill.
+"""

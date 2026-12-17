@@ -3,7 +3,7 @@ name: provo-gen
 description: Cria questões inéditas de qualquer disciplina e para qualquer finalidade (prova da escola, lista de exercícios, simulado, vestibular, ENEM, aula particular) e entrega SEMPRE um Word (.docx) e um PDF prontos para imprimir, com gráficos, tabelas e figuras. Cada questão traz texto-base, comando, cinco alternativas (A–E), gabarito único, distratores plausíveis e gabarito comentado. No padrão ENEM, inclui também competência e habilidade da Matriz de Referência e dificuldade pela lógica da TRI. Também revisa questões, cria versões mais fáceis ou difíceis e analisa respostas de turmas. Ative quando a mensagem começar com /provo-gen ou quando pedirem para criar, gerar, montar ou revisar questões, itens, exercícios, lista, prova, avaliação ou simulado, ou citarem "AULA PARTICULAR", vestibular, ENEM, INEP ou TRI.
 license: MIT
 metadata:
-  versao: "2.0.0"
+  versao: "2.1.0"
   idioma: pt-BR
   comando: /provo-gen
   autor: "Matheus Maia (Instagram @matheusmaiabio)"
@@ -29,10 +29,10 @@ Quando a mensagem começar com `/provo-gen`, tudo o que vier depois é o pedido 
 ## Saudação inicial (primeiro uso)
 
 Quem acabou de instalar a skill recebe a saudação de `BOAS-VINDAS.md`, **uma única vez**:
-- **Com terminal no computador do professor** (Claude Code, Codex): no começo do pedido, veja se existe o arquivo
+- **Com terminal no computador do professor** (Claude Code, Codex, Gemini CLI): no começo do pedido, veja se existe o arquivo
   `~/provo-gen/.boas-vindas`. Se não existir, é o primeiro uso: mostre a saudação e crie o arquivo com
   `mkdir -p ~/provo-gen && touch ~/provo-gen/.boas-vindas`. Se existir, não cumprimente de novo.
-- **Sem arquivos permanentes** (claude.ai, ChatGPT): mostre a saudação quando a pessoa disser que acabou de
+- **Sem arquivos permanentes** (claude.ai, ChatGPT, Gem do Gemini): mostre a saudação quando a pessoa disser que acabou de
   instalar, perguntar como usar ou mandar `/provo-gen` sozinho.
 - Se a mensagem já trouxer um pedido, mostre só os dois primeiros parágrafos da saudação, sem a pergunta final, e
   **atenda ao pedido na mesma resposta**. A saudação fica só no chat: nunca entra no Word, no PDF ou no painel.
@@ -124,7 +124,7 @@ Nos comandos abaixo, `$P` é a pasta `painel/` desta skill e `$G` é a pasta da 
    `painel_json.py <pasta> --prova <json> --estado pronto` e eventos (`emit.py`) **só do que foi feito de verdade**,
    para o REPLAY funcionar: `http://localhost:8789/?projeto=<nome da pasta>&auto=1`.
 7. **O painel só observa.** Se algum comando dele falhar, siga a geração normalmente: ele nunca muda o LaTeX, o
-   .docx ou o PDF. Sem terminal (chat sem execução de código, ChatGPT), pule esta seção.
+   .docx ou o PDF. Sem terminal (chat sem execução de código, ChatGPT, Gem do Gemini), pule esta seção.
 
 ## Modos de uso
 

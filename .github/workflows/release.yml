@@ -35,6 +35,11 @@ jobs:
           python -m py_compile skills/provo-gen/painel/server.py skills/provo-gen/painel/emit.py skills/provo-gen/painel/painel_json.py
           python skills/provo-gen/painel/painel_json.py /tmp/painel-teste --prova exemplos/simulado-exemplo.json --estado pronto
           bash -n install/install.sh
+      - name: Extensão do Gemini CLI
+        run: |
+          python -c "import json; m=json.load(open('gemini-extension.json')); assert m['name']=='provo-gen' and m['version']"
+          python -c "import tomllib; c=tomllib.load(open('commands/provo-gen.toml','rb')); assert '{{args}}' in c['prompt']"
+          test -f skills/provo-gen/SKILL.md
       - uses: actions/upload-artifact@v4
         with:
           name: exemplos-gerados
@@ -58,4 +63,5 @@ jobs:
           files: |
             dist/provo-gen.zip
             dist/provo-gen-chatgpt.zip
+            dist/provo-gen-gemini.zip
           generate_release_notes: true

@@ -5,6 +5,7 @@
 # Opções (depois de "bash -s --" quando usar curl):
 #   --claude      instala para o Claude Code em ~/.claude/skills (padrão)
 #   --codex       instala para o OpenAI Codex CLI em ~/.codex/skills
+#   --gemini      instala para o Gemini CLI em ~/.gemini/skills (e o comando /provo-gen)
 #   --agents      instala na pasta genérica ~/.agents/skills (outros agentes compatíveis com SKILL.md)
 #   --projeto     instala só no projeto atual (./.claude/skills)
 #   --todos       instala em todos os destinos acima (exceto --projeto)
@@ -23,9 +24,10 @@ for arg in "$@"; do
   case "$arg" in
     --claude)  destinos+=("$HOME/.claude/skills") ;;
     --codex)   destinos+=("$HOME/.codex/skills") ;;
+    --gemini)  destinos+=("$HOME/.gemini/skills") ;;
     --agents)  destinos+=("$HOME/.agents/skills") ;;
     --projeto) destinos+=("$(pwd)/.claude/skills") ;;
-    --todos)   destinos+=("$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.agents/skills") ;;
+    --todos)   destinos+=("$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.gemini/skills" "$HOME/.agents/skills") ;;
     --deps)    deps=1 ;;
     --desinstalar) desinstalar=1 ;;
     -h|--help) sed -n '2,15p' "$0" 2>/dev/null || true; exit 0 ;;
@@ -37,6 +39,9 @@ done
 if [ "$desinstalar" -eq 1 ]; then
   for d in "${destinos[@]}"; do
     if [ -d "$d/$NOME" ]; then rm -rf "$d/$NOME"; echo "Removida: $d/$NOME"; fi
+    if [ "$d" = "$HOME/.gemini/skills" ] && [ -f "$HOME/.gemini/commands/$NOME.toml" ]; then
+      rm -f "$HOME/.gemini/commands/$NOME.toml"; echo "Removido: $HOME/.gemini/commands/$NOME.toml"
+    fi
   done
   exit 0
 fi
@@ -67,6 +72,12 @@ for d in "${destinos[@]}"; do
   rm -rf "${d:?}/$NOME"
   cp -R "$ORIGEM" "$d/$NOME"
   echo "Instalada em: $d/$NOME"
+  # Gemini CLI: instala também o comando /provo-gen
+  if [ "$d" = "$HOME/.gemini/skills" ] && [ -f "$ORIGEM/../../commands/$NOME.toml" ]; then
+    mkdir -p "$HOME/.gemini/commands"
+    cp "$ORIGEM/../../commands/$NOME.toml" "$HOME/.gemini/commands/$NOME.toml"
+    echo "Comando /provo-gen instalado em: $HOME/.gemini/commands/$NOME.toml"
+  fi
 done
 
 if [ "$deps" -eq 1 ]; then
@@ -86,5 +97,6 @@ cat <<'MSG'
 Pronto! Como usar:
   • Claude Code: abra o terminal, rode "claude" e digite:  /provo-gen 5 questões de Química sobre pH
   • Codex CLI:   rode "codex" e peça: "use a provo-gen para criar 5 questões de Química sobre pH"
+  • Gemini CLI:  rode "gemini" e digite:  /provo-gen 5 questões de Química sobre pH
 Para PDF com acabamento LaTeX, instale também um LaTeX (opcional): https://tectonic-typesetting.github.io
 MSG
